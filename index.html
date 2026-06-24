@@ -1,11 +1,50 @@
 <!DOCTYPE html>
 <html>
-  <head>
-    <meta charset="UTF-8" />
-    <title>Hello World</title>
-  </head>
-  <body>
-    <h1>Hello World 👋</h1>
-    <p>This is my GitHub Pages frontend.</p>
-  </body>
+<head>
+  <title>Simple Message App</title>
+</head>
+<body>
+
+  <h3>Name (user_id)</h3>
+  <textarea id="userId"></textarea>
+
+  <h3>Message</h3>
+  <textarea id="message"></textarea>
+
+  <br><br>
+
+  <button onclick="sendMessage()">Send</button>
+  <button onclick="getMessage()">Retrieve</button>
+
+  <h3>Stored Message:</h3>
+  <div id="output"></div>
+
+  <script>
+    const BASE_URL = "http://localhost:8000"; 
+    // change this later to your deployed backend URL
+
+    async function sendMessage() {
+      const userId = document.getElementById("userId").value;
+      const message = document.getElementById("message").value;
+
+      const res = await fetch(`${BASE_URL}/store/${userId}?message=${encodeURIComponent(message)}`, {
+        method: "POST"
+      });
+
+      const data = await res.json();
+      document.getElementById("output").innerText = JSON.stringify(data);
+    }
+
+    async function getMessage() {
+      const userId = document.getElementById("userId").value;
+
+      const res = await fetch(`${BASE_URL}/fetch/${userId}`);
+      const data = await res.json();
+
+      document.getElementById("output").innerText =
+        "Stored message: " + (data.message ?? "none");
+    }
+  </script>
+
+</body>
 </html>
