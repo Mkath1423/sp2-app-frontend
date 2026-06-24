@@ -4,6 +4,13 @@
   <title>Simple Message App</title>
 </head>
 <body>
+  <h3>Login</h3>
+  <textarea id="loginUserId" placeholder="username"></textarea>
+  <textarea id="loginPassword" placeholder="password"></textarea>
+
+  <button onclick="login()">Login</button>
+
+  <h4 id="authStatus"></h4>
 
   <h3>Name (user_id)</h3>
   <textarea id="userId"></textarea>
@@ -20,15 +27,43 @@
   <div id="output"></div>
 
   <script>
+    let accessToken = null;
+
     const BASE_URL = "http://localhost:8000"; 
     // change this later to your deployed backend URL
 
+    async function login() {
+      const username = document.getElementById("loginUserId").value;
+      const password = document.getElementById("loginPassword").value;
+
+      const res = await fetch(`${BASE_URL}/login`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ username, password })
+      });
+
+      const data = await res.json();
+
+      if (data.access_token) {
+        accessToken = data.access_token;
+        document.getElementById("authStatus").innerText = "Logged in";
+      } else {
+        document.getElementById("authStatus").innerText = "Login failed";
+      }
+    }
+
     async function sendMessage() {
-      const userId = document.getElementById("userId").value;
       const message = document.getElementById("message").value;
 
-      const res = await fetch(`${BASE_URL}/store/${userId}?message=${encodeURIComponent(message)}`, {
-        method: "POST"
+      const res = await fetch(`${BASE_URL}/store`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${accessToken}`
+        },
+        body: JSON.stringify({ message })
       });
 
       const data = await res.json();
@@ -36,9 +71,13 @@
     }
 
     async function getMessage() {
-      const userId = document.getElementById("userId").value;
+      const res = await fetch(`${BASE_URL}/fetch`, {
+        method: "GET",
+        headers: {
+          "Authorization": `Bearer ${accessToken}`
+        }
+      });
 
-      const res = await fetch(`${BASE_URL}/fetch/${userId}`);
       const data = await res.json();
 
       document.getElementById("output").innerText =
